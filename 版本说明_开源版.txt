@@ -1,0 +1,110 @@
+﻿长春笨鸟主板烧录工具 —— 开源版说明
+=====================================
+建立时间：2026-12-07
+版本名称：一键烧录软件 开源版
+对应正本：V2.0（版本存档\v2.0\）
+程序名：STLinkFlasher.exe
+
+一、本目录是什么
+  把 PC 端「长春笨鸟主板烧录工具」整套复刻过来，一份目录里同时具备：
+    1) 可直接运行的成品：程序_64位\、程序_32位\（双击即用，含 Qt 运行时、OpenOCD、固件）
+    2) 可编译的源码：src\（与成品同源，改完重新编译即可出新版）
+
+二、目录内容
+  程序_64位\                64 位成品，可直接双击 STLinkFlasher.exe 使用（1607 个文件）
+  程序_32位\                32 位成品，老电脑/32 位系统用（1603 个文件）
+  两个成品目录都含：STLinkFlasher.exe、Qt 运行时 DLL、platforms 等插件、
+  test\OpenOCD、firmware\（6 个内置固件）、使用说明.txt、主板接口定义图.png
+
+  src\main.cpp              全部界面与业务逻辑（544 行，单文件）
+  src\STLinkFlasher.pro     qmake 工程文件
+  src\resources.qrc         图标资源（:/app.ico）
+  src\app.ico               多尺寸程序图标（鸟开卡丁车）
+  firmware\README.txt       源码工程用的固件目录说明（.bin/.hex 自备）
+  firmware\tip\             滚动字幕文案目录（文件名即文案）
+  README.md                 完整说明：功能、依赖、编译、运行、烧录流程、已知限制
+  版本说明_开源版.txt       本文件
+  许可证说明.txt            许可证尚未选定，三种常见协议对比
+  .gitignore                已排除成品目录、构建产物与商业固件
+
+三、开发依赖环境（摘要，完整版见 README 第三节）
+
+  1) 必需组件与本机实测版本
+     Qt 6.11.2（mingw_64）        C:\Qt\6.11.2\mingw_64        64 位构建主框架
+     Qt 5.15.2（mingw81_32）       C:\Qt5\5.15.2\mingw81_32     32 位构建主框架
+     MinGW 13.1.0（x86_64）        C:\Qt\Tools\mingw1310_64     64 位编译器
+     MinGW 8.1.0（i686-dwarf）     C:\Qt5\Tools\mingw810_32     32 位编译器
+     qmake 3.1 / mingw32-make      随 Qt、随 MinGW              生成并执行构建
+     windeployqt 6.11.2            随 Qt                        收集运行库、生成成品
+     OpenOCD 0.12.0+dev-02228-ge5888bda3-dirty (2025-10-09, GPLv2)
+                                   test\openocd.exe             烧录引擎，仅运行期需要
+     （Git 2.56.1 可选，用于版本管理与推 GitHub）
+
+  2) 安装方式
+     用 Qt 官方在线安装器（Qt Online Installer，免费开源账号）勾选：
+       Qt 6.11.2 → MinGW 13.1.0 64-bit
+       Archive → Qt 5.15.2 → MinGW 8.1.0 32-bit（需要 32 位版才勾）
+     安装路径必须纯英文（中文路径会导致 qmake 生成 Makefile 时路径丢字符）。
+
+  3) 程序只链接 Core / Gui / Widgets / Network 四个 Qt 模块；
+     Qt6Svg.dll 属于图像插件依赖，由 windeployqt 自动带，不需在 .pro 声明。
+
+  4) 装完先自检四条（期望输出见 README 3.3）：
+       qmake -v        → Using Qt version 6.11.2 ...
+       g++ --version   → 13.1.0
+       mingw32-make -v → 有版本输出
+       openocd --version → Open On-Chip Debugger 0.12.0+dev-02228...
+
+  5) 构建与部署命令、常见环境错误对照表，见 README 第三节 3.4～3.7。
+
+四、主控芯片选择（本版新增）
+  界面在「选择内置固件」下方新增「主控芯片」下拉，内置五个型号：
+    STM32F103    target/stm32f1x.cfg    stm32f1x unlock 0
+    GD32F103     target/stm32f1x.cfg    stm32f1x unlock 0
+    AT32F403A    target/stm32f1x.cfg    stm32f1x unlock 0
+    MM32F103     target/stm32f1x.cfg    stm32f1x unlock 0
+    APM32F103    target/stm32f1x.cfg    stm32f1x unlock 0
+  五个型号同属 F1 兼容系列，统一使用 stm32f1x 目标配置与同一条解锁命令；
+  选择结果决定「检测连接」「开始烧录」实际传给 OpenOCD 的 target 配置，
+  两项操作开头都会在日志里回显当前型号。
+
+  实现位置：src\main.cpp 顶部的 chipProfiles() 表（型号名 / target 配置 /
+  解锁命令 / 是否走 F1 流程 / 备注）。要增加新系列（如 STM32F407），
+  在表中增一行并给出对应 target 配置即可，其余逻辑不用改。
+
+  注意：AT32F403A / MM32F103 / APM32F103 的 FLASH 控制器与 ST 原厂存在差异，
+  统一按 STM32F1 驱动烧录。若某型号擦除或写入报错，请改用厂商官方工具，
+  或替换 test\target\ 下的对应配置文件。
+
+五、已验证
+  - 源码初始复刻：src 内 4 个文件与 V2.0 正本逐一比对 SHA-256，全部一致；
+    本次新增主控芯片选择后 main.cpp 已改动（482 → 544 行）。
+  - 可编译性（改动后重新编译）：
+      Qt 6.11.2 + MinGW 13.1（64 位）→ STLinkFlasher.exe 513,024 字节
+      Qt 5.15.2 + MinGW 8.1（32 位） → STLinkFlasher.exe 514,560 字节
+    两个 exe 均已替换进程序_64位\、程序_32位\，并实际启动 64 位版验证：
+    「主控芯片」下拉正常显示、可切换、界面布局无错位。
+  - 成品复刻完整性：程序_64位 1607 个文件、程序_32位 1603 个文件；
+    除 STLinkFlasher.exe 外，其余文件（Qt 运行时、OpenOCD、固件）
+    仍与正本逐项一致。
+  - 环境版本核对：qmake 6.11.2 / 5.15.2、g++ 13.1.0 / 8.1.0、
+    OpenOCD 0.12.0+dev-02228 均为本机实测输出，非估计值。
+  - 构建过程发现：源码放在中文路径下直接 qmake 会因路径编码丢字符而失败，
+    需复制到纯英文路径构建（详见 README「编译」一节）。
+
+六、与正本的关系
+  本目录的 程序_64位 / 程序_32位 基于正本复刻，其中 STLinkFlasher.exe
+  已替换为本目录源码重新编译的版本（含主控芯片选择），其余文件与正本一致，可独立运行。
+  正本仍保留在：
+    一键烧录工具\STLink一键烧录工具\       （64 位）
+    一键烧录工具\STLink一键烧录工具_32位\  （32 位）
+  另有独立备份：版本存档\PC端V2.0_备份_20261207\
+  修改源码后需要重新编译并替换成品目录里的 exe 才生效（源码改动不会自动影响成品）。
+
+七、待办
+  - 选定开源许可证（MIT / Apache-2.0 / GPL-3.0 / 保留所有权利），
+    确定后放入 LICENSE 文件并同步 README 第七节。
+  - 如需公开托管（GitHub/Gitee），本目录可直接 git init 后推送，
+    .gitignore 已排除成品目录、固件与构建产物。
+
+制作：长春笨鸟 | www.xbbcar.com

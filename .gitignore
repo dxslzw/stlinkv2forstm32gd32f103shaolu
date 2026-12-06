@@ -1,0 +1,42 @@
+# 可运行成品（二进制与固件，不进源码仓库）
+程序_64位/
+程序_32位/
+
+# 构建产物
+*.o
+*.obj
+moc_*.cpp
+moc_*.h
+qrc_*.cpp
+ui_*.h
+Makefile
+Makefile.*
+*.pro.user
+*.pro.user.*
+build-*/
+debug/
+release/
+
+# 可执行文件与部署产物
+STLinkFlasher.exe
+*.dll
+platforms/
+imageformats/
+iconengines/
+styles/
+translations/
+tls/
+networkinformation/
+generic/
+
+# 固件（商业资产，不进公开仓库）
+firmware/*.bin
+firmware/*.hex
+firmware/tip/*
+!firmware/README.txt
+!firmware/tip/.gitkeep
+
+# 系统垃圾
+Thumbs.db
+desktop.ini
+.DS_Store
