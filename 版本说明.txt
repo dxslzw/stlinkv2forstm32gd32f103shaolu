@@ -23,8 +23,9 @@
   firmware\README.txt       源码工程用的固件目录说明（.bin/.hex 自备）
   firmware\tip\             滚动字幕文案目录（文件名即文案）
   README.md                 完整说明：功能、依赖、编译、运行、烧录流程、已知限制
-  版本说明_开源版.txt       本文件
-  许可证说明.txt            许可证尚未选定，三种常见协议对比
+  LICENSE                   GPL-3.0 协议全文（35,149 字节，未修改）
+  版本说明.txt              本文件
+  许可证说明.txt            已选定 GPL-3.0，含义务说明与版权声明
   .gitignore                已排除成品目录、构建产物与商业固件
 
 三、开发依赖环境（摘要，完整版见 README 第三节）
@@ -101,10 +102,15 @@
   另有独立备份：版本存档\PC端V2.0_备份_20261207\
   修改源码后需要重新编译并替换成品目录里的 exe 才生效（源码改动不会自动影响成品）。
 
-七、待办
-  - 选定开源许可证（MIT / Apache-2.0 / GPL-3.0 / 保留所有权利），
-    确定后放入 LICENSE 文件并同步 README 第七节。
-  - 如需公开托管（GitHub/Gitee），本目录可直接 git init 后推送，
-    .gitignore 已排除成品目录、固件与构建产物。
+七、许可证与托管
+  开源许可证已选定为 GPL-3.0，协议全文见 LICENSE（取自 GNU 官方，未修改）。
+  已托管到 GitHub：
+    https://github.com/dxslzw/stlinkv2forstm32gd32f103shaolu
+  仓库只含源码与文档，程序_64位\ / 程序_32位\ 与商业固件由 .gitignore 排除。
+
+八、待办
+  - 如需在 Gitee 同步镜像，可另加一个 remote 后推送。
+  - 若后续新增主控型号，改 src\main.cpp 的 chipProfiles() 表后重新编译，
+    并同步替换成品目录里的 exe。
 
 制作：长春笨鸟 | www.xbbcar.com

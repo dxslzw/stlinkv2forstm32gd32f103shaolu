@@ -37,7 +37,8 @@
 ├─ firmware\               # 源码工程用的固件目录（.bin/.hex 需自行放入）
 │   └─ README.txt
 ├─ README.md
-├─ 版本说明_开源版.txt
+├─ LICENSE                 # GPL-3.0 协议全文（分发时必须随包保留）
+├─ 版本说明.txt
 ├─ 许可证说明.txt
 └─ .gitignore
 ```
@@ -269,9 +270,36 @@ STLinkFlasher.exe
 
 ## 七、许可证
 
-**尚未选定**，详见 `许可证说明.txt`。在选定之前，默认保留所有权利
-（源码可阅读、可学习，但未授予再分发/商用许可）。
-选定后把对应协议全文放入本目录的 `LICENSE` 文件即可。
+本项目采用 **GNU 通用公共许可证第 3 版（GPL-3.0）**，协议全文见本目录的 `LICENSE` 文件
+（取自 GNU 官方 `https://www.gnu.org/licenses/gpl-3.0.txt`，未作任何修改）。
+
+```
+Copyright (C) 2026 长春笨鸟 (dxslzw)  www.xbbcar.com
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program.  If not, see <https://www.gnu.org/licenses/>.
+```
+
+这意味着：
+
+- 你可以自由使用、修改、分发本软件，**包括商业用途**（例如随硬件出售）；
+- 但**分发修改后的版本必须同样以 GPL-3.0 开源**，不能闭源；
+- 分发时必须附带本协议全文与上述版权声明；
+- 不提供任何担保，作者不对使用后果负责。
+
+随包分发的 **OpenOCD 采用 GPL-2.0**，属于独立程序，遵循其自身协议；
+Qt 运行时遵循 LGPL-3.0 / GPL-3.0 双许可。二者的协议全文与版权归属不属于本项目，
+如需完整合规分发，请一并保留其各自的许可文件。
 
 ---
 
